@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.xception.ppocr.presentation.ocr.OcrScreen
-import com.xception.ppocr.ui.theme.MyApplicationTheme
+import com.xception.ppocr.ui.theme.OcrTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme {
+            OcrTheme {
                 OcrScreen()
             }
         }
