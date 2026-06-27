@@ -47,10 +47,8 @@ Medium models are pulled from the HuggingFace CDN on first use:
 - Kotlin + Jetpack Compose (Material 3)
 - Hilt for dependency injection
 - ONNX Runtime Android `1.22.0`
-- OkHttp (streaming download of medium models)
-- minSdk 24, targetSdk/compileSdk 36
 
-### Project structure (`com.example.myapplication`)
+### Project structure (`com.xception.ppocr`)
 
 ```
 core/inference/       OnnxSessionManager, ImagePreprocessor, TextDetector, DbNetDecoder,
@@ -73,13 +71,9 @@ The medium-model source is controlled by the `LOAD_MODELS_FROM_ASSETS` build fla
 
 ## How to run
 
-### Prerequisites
-
-- A connected device or running emulator (`adb devices` should list one).
-- JDK from Android Studio (set automatically by the script below):
-  ```
-  JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-  ```
+> **Cloning:** the ONNX models live in this repo via **Git LFS**. Install it before
+> cloning (`git lfs install`), otherwise the `.onnx` files come down as small pointer
+> stubs instead of the real models. Existing clones: run `git lfs pull`.
 
 ### Quick start (recommended)
 
@@ -88,26 +82,6 @@ A helper script builds, installs, launches, and tails OCR logs:
 ```bash
 ./build_install.sh            # stage variant — medium models load from assets, no download
 ./build_install.sh debug      # debug variant — medium models download on demand
-```
-
-### Manual Gradle
-
-```bash
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-
-# stage (medium bundled)
-./gradlew assembleStage
-adb install -r app/build/outputs/apk/stage/app-stage.apk
-
-# debug (medium downloaded on first use)
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-Then launch:
-
-```bash
-adb shell am start -n com.example.myapplication/.MainActivity
 ```
 
 ### Using the app
