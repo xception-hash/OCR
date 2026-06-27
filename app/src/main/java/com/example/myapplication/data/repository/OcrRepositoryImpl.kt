@@ -15,6 +15,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -31,8 +33,10 @@ class OcrRepositoryImpl @Inject constructor(
 ) : OcrRepository {
 
     private val _downloadState = MutableStateFlow<DownloadState>(DownloadState.Idle)
+    private val ocrMutex = Mutex()
 
     override suspend fun recognizeText(bitmap: Bitmap, model: ModelVariant): List<OcrResult> =
+        ocrMutex.withLock {
         withContext(Dispatchers.Default) {
             if (model == ModelVariant.MEDIUM && !mediumModelsExist()) {
                 throw ModelNotReadyException()
@@ -50,6 +54,7 @@ class OcrRepositoryImpl @Inject constructor(
                 }
             }
             results
+        }
         }
 
     override fun getMediumModelDownloadState(): Flow<DownloadState> = _downloadState

@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 sealed class OcrUiState {
     object Idle : OcrUiState()
     data class ImageLoaded(val bitmap: Bitmap) : OcrUiState()
-    object Processing : OcrUiState()
+    data class Processing(val bitmap: Bitmap?) : OcrUiState()
     data class Downloading(val progress: Float) : OcrUiState()
     data class NeedsDownload(val variant: ModelVariant) : OcrUiState()
     data class Success(

@@ -12,6 +12,7 @@ import com.example.myapplication.domain.model.OcrUiState
 import com.example.myapplication.domain.repository.OcrRepository
 import com.example.myapplication.domain.usecase.RecognizeTextUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,24 +29,28 @@ class OcrViewModel @Inject constructor(
     val uiState: StateFlow<OcrUiState> = _uiState.asStateFlow()
 
     private var currentBitmap: Bitmap? = null
+    private var ocrJob: Job? = null
 
     private val _currentModel = MutableStateFlow(ModelVariant.TINY)
     val currentModel: StateFlow<ModelVariant> = _currentModel.asStateFlow()
 
     fun onImagePicked(bitmap: Bitmap) {
         currentBitmap = bitmap
-        _uiState.value = OcrUiState.ImageLoaded(bitmap)
+        runOcr()
     }
 
     fun runOcr() {
         val bitmap = currentBitmap ?: return
-        viewModelScope.launch {
-            _uiState.value = OcrUiState.Processing
+        ocrJob?.cancel()
+        ocrJob = viewModelScope.launch {
+            _uiState.value = OcrUiState.Processing(bitmap)
             try {
                 val results = recognizeTextUseCase(bitmap, _currentModel.value)
                 _uiState.value = OcrUiState.Success(bitmap, results, emptySet())
             } catch (e: ModelNotReadyException) {
                 _uiState.value = OcrUiState.NeedsDownload(ModelVariant.MEDIUM)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = OcrUiState.Error(e.message ?: "OCR failed")
             }
@@ -81,6 +86,11 @@ class OcrViewModel @Inject constructor(
         _uiState.value = state.copy(selectedIndices = selected)
     }
 
+    fun clearSelection() {
+        val state = _uiState.value as? OcrUiState.Success ?: return
+        _uiState.value = state.copy(selectedIndices = emptySet())
+    }
+
     fun copySelected(clipboardManager: ClipboardManager) {
         val state = _uiState.value as? OcrUiState.Success ?: return
         val text = state.selectedIndices.sorted()
@@ -94,4 +104,5 @@ class OcrViewModel @Inject constructor(
         val text = state.results.joinToString("\n") { it.text }
         clipboardManager.setPrimaryClip(ClipData.newPlainText("OCR", text))
     }
+
 }

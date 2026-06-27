@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
@@ -38,7 +37,6 @@ fun ImageOverlayCanvas(
                     if (canvasSize == IntSize.Zero) return@detectTapGestures
                     val (scaleX, scaleY, offsetX, offsetY) =
                         computeScale(bitmap, canvasSize)
-                    // Convert tap → image coordinates
                     val imgX = (tap.x - offsetX) / scaleX
                     val imgY = (tap.y - offsetY) / scaleY
                     val hit = results.indexOfFirst { pointInPolygon(imgX, imgY, it.polygon) }
@@ -46,7 +44,7 @@ fun ImageOverlayCanvas(
                 }
             }
     ) {
-        if (canvasSize == IntSize.Zero) return@Canvas
+        if (canvasSize == IntSize.Zero || bitmap.isRecycled) return@Canvas
         val (scaleX, scaleY, offsetX, offsetY) = computeScale(bitmap, canvasSize)
 
         drawImage(
@@ -61,9 +59,9 @@ fun ImageOverlayCanvas(
         )
 
         results.forEachIndexed { idx, result ->
-            val selected = idx in selectedIndices
-            val color = if (selected) Color(0xFF2196F3) else Color(0xCCFFEB3B)
+            if (idx !in selectedIndices) return@forEachIndexed
             val pts = result.polygon
+            val color = Color(0xFF2196F3)
 
             val path = Path().apply {
                 if (pts.isEmpty()) return@apply
@@ -73,8 +71,8 @@ fun ImageOverlayCanvas(
                 }
                 close()
             }
-            drawPath(path, color.copy(alpha = if (selected) 0.35f else 0.25f))
-            drawPath(path, color, style = Stroke(width = if (selected) 3f else 2f))
+            drawPath(path, color.copy(alpha = 0.35f))
+            drawPath(path, color, style = Stroke(width = 3f))
         }
     }
 }

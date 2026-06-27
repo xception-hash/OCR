@@ -34,7 +34,9 @@ class ImagePreprocessor @Inject constructor() {
         val scaled = Bitmap.createScaledBitmap(bitmap, scaledW, scaledH, true)
         val pixels = IntArray(scaledW * scaledH)
         scaled.getPixels(pixels, 0, scaledW, 0, 0, scaledW, scaledH)
-        scaled.recycle()
+        // createScaledBitmap returns the source itself when no rescale is needed;
+        // never recycle the caller's bitmap.
+        if (scaled !== bitmap) scaled.recycle()
 
         // BGR CHW layout — model was trained with OpenCV BGR images
         val data = FloatArray(3 * scaledH * scaledW)
@@ -66,7 +68,9 @@ class ImagePreprocessor @Inject constructor() {
         val scaled = Bitmap.createScaledBitmap(crop, targetW, targetH, true)
         val pixels = IntArray(targetW * targetH)
         scaled.getPixels(pixels, 0, targetW, 0, 0, targetW, targetH)
-        scaled.recycle()
+        // createScaledBitmap returns the source itself when no rescale is needed;
+        // the crop is recycled by the caller, so don't double-recycle here.
+        if (scaled !== crop) scaled.recycle()
 
         val data = FloatArray(3 * targetH * targetW)
         val plane = targetH * targetW
