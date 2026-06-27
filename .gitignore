@@ -30,6 +30,8 @@ local.properties
 /.idea/assetWizardSettings.xml
 /.idea/deploymentTargetSelector.xml
 /.idea/markdown.xml
+/.idea/inspectionProfiles/
+/.idea/vcs.xml
 *.iml
 
 # Keystore files
