@@ -5,7 +5,7 @@
 set -euo pipefail
 
 VARIANT="${1:-stage}"            # stage | debug
-PKG="com.example.myapplication"
+PKG="com.xception.ppocr"
 ACTIVITY="$PKG/.MainActivity"
 export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
 
