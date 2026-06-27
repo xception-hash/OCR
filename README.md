@@ -71,10 +71,6 @@ The medium-model source is controlled by the `LOAD_MODELS_FROM_ASSETS` build fla
 
 ## How to run
 
-> **Cloning:** the ONNX models live in this repo via **Git LFS**. Install it before
-> cloning (`git lfs install`), otherwise the `.onnx` files come down as small pointer
-> stubs instead of the real models. Existing clones: run `git lfs pull`.
-
 ### Quick start (recommended)
 
 A helper script builds, installs, launches, and tails OCR logs:
